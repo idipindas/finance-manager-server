@@ -26,7 +26,12 @@ export const register = async (req: Request, res: Response) => {
     user.refreshToken = refreshToken;
     await user.save();
 
-    res.status(201).json({ success: true, accessToken, refreshToken });
+    res.status(201).json({
+      success: true,
+      accessToken,
+      refreshToken,
+      user: { _id: user._id, name: user.name, email: user.email },
+    });
   } catch (error) {
     console.error("Error registering user:", error);
     res.status(500).json({ success: false, message: "Server error" });
@@ -55,7 +60,12 @@ export const login = async (req: Request, res: Response) => {
     user.refreshToken = refreshToken;
     await user.save();
 
-    res.json({ success: true, accessToken, refreshToken });
+    res.json({
+      success: true,
+      accessToken,
+      refreshToken,
+      user: { _id: user._id, name: user.name, email: user.email },
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: "Server error" });
   }

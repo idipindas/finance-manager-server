@@ -4,6 +4,7 @@ import authRoutes from "./auth/auth.routes";
 import accountRoutes from "./accounts/account.routes";
 import expenseRoutes from "./expenses/expense.routes";
 import incomeRoutes from "./incomes/income.routes";
+import categoryRoutes from "./categories/category.routes";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/accounts", accountRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/incomes", incomeRoutes);
+app.use("/api/categories", categoryRoutes);
 
 app.get("/", (_req, res) => {
   res.json({ success: true, message: "Finance API running" });
