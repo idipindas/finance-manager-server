@@ -12,7 +12,9 @@
     { "key": "accountId", "value": "", "type": "string" },
     { "key": "expenseId", "value": "", "type": "string" },
     { "key": "incomeId", "value": "", "type": "string" },
-    { "key": "budgetId", "value": "", "type": "string" }
+    { "key": "budgetId", "value": "", "type": "string" },
+    { "key": "splitId", "value": "", "type": "string" },
+    { "key": "friendId", "value": "", "type": "string" }
   ],
   "item": [
     {
@@ -501,6 +503,223 @@
               "raw": "{{baseUrl}}/api/budgets/{{budgetId}}",
               "host": ["{{baseUrl}}"],
               "path": ["api", "budgets", "{{budgetId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Friends",
+      "item": [
+        {
+          "name": "Add Friend",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) pm.collectionVariables.set('friendId', res.data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/friends",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "friends"]
+            },
+            "description": "Saves a friend's name for quick reuse in splits. Returns 409 if the name already exists for this user."
+          }
+        },
+        {
+          "name": "Get All Friends",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/friends",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "friends"]
+            }
+          }
+        },
+        {
+          "name": "Delete Friend",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/friends/{{friendId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "friends", "{{friendId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Splits",
+      "item": [
+        {
+          "name": "Create Split (You Paid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) pm.collectionVariables.set('splitId', res.data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Dinner at Smoke House\",\n  \"totalAmount\": 1800,\n  \"paidBy\": \"self\",\n  \"friendName\": \"Rahul\",\n  \"participants\": [\n    { \"name\": \"Rahul\", \"share\": 600 },\n    { \"name\": \"Priya\", \"share\": 600 }\n  ],\n  \"category\": \"Food\",\n  \"date\": \"2026-05-20\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/splits",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "splits"]
+            },
+            "description": "paidBy=self: You paid, friends owe you their shares. Participants listed are the friends (not yourself)."
+          }
+        },
+        {
+          "name": "Create Split (Friend Paid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) pm.collectionVariables.set('splitId', res.data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Movie tickets\",\n  \"totalAmount\": 900,\n  \"paidBy\": \"friend\",\n  \"friendName\": \"Rahul\",\n  \"participants\": [\n    { \"name\": \"You\", \"share\": 300, \"isYou\": true },\n    { \"name\": \"Priya\", \"share\": 300 }\n  ],\n  \"category\": \"Entertainment\",\n  \"date\": \"2026-05-20\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/splits",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "splits"]
+            },
+            "description": "paidBy=friend: Friend paid, you owe your share. Mark your own participant entry with isYou=true so the balance summary can calculate youOwe."
+          }
+        },
+        {
+          "name": "Get All Splits",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/splits",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "splits"]
+            }
+          }
+        },
+        {
+          "name": "Get Balance Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/splits/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "splits", "summary"]
+            },
+            "description": "Returns { youAreOwed, youOwe, net } — totals across all unsettled splits."
+          }
+        },
+        {
+          "name": "Settle Participant (no account)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/splits/{{splitId}}/participants/0/settle",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "splits", "{{splitId}}", "participants", "0", "settle"]
+            },
+            "description": "Marks participant at index 0 as paid. No account = just update isPaid, no transaction recorded."
+          }
+        },
+        {
+          "name": "Settle Participant (auto-record transaction)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/splits/{{splitId}}/participants/0/settle",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "splits", "{{splitId}}", "participants", "0", "settle"]
+            },
+            "description": "With accountId: if paidBy=self, auto-creates an Income (friend paid you back). If paidBy=friend and isYou=true, auto-creates an Expense (you paid friend back). Balance updated accordingly."
+          }
+        },
+        {
+          "name": "Delete Split",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/splits/{{splitId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "splits", "{{splitId}}"]
             }
           }
         }

@@ -6,6 +6,8 @@ import expenseRoutes from "./expenses/expense.routes";
 import incomeRoutes from "./incomes/income.routes";
 import categoryRoutes from "./categories/category.routes";
 import budgetRoutes from "./budgets/budget.routes";
+import splitRoutes from "./splits/split.routes";
+import friendRoutes from "./friends/friend.routes";
 
 const app = express();
 
@@ -18,6 +20,8 @@ app.use("/api/expenses", expenseRoutes);
 app.use("/api/incomes", incomeRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/budgets", budgetRoutes);
+app.use("/api/splits", splitRoutes);
+app.use("/api/friends", friendRoutes);
 
 app.get("/", (_req, res) => {
   res.json({ success: true, message: "Finance API running" });
